@@ -68,22 +68,25 @@ export const LEVELS = [
     hint: 'Press 3 (BOND), pick + WELD, click adjacent beams to join them. Then F (PULSE) behind the courier to send it across.',
     bits: 30, actions: 6, tools: ['lumen', 'bond', 'pulse', 'scan'],
     anchors: [
-      { name: 'A', pos: { x: 4.2, y: 1.65, z: 0 }, radius: 0.7 },
-      { name: 'B', pos: { x: -4.0, y: 1.7, z: 0 }, radius: 0.7 },
-      { name: 'C', pos: { x: 0, y: 1.25, z: 0 }, radius: 0.7 },
+      { name: 'A', pos: { x: 4.2, y: 0.45, z: 0 }, radius: 0.7 },
+      { name: 'B', pos: { x: -4.0, y: 1.25, z: 0 }, radius: 0.7 },
+      { name: 'C', pos: { x: 0, y: 1.05, z: 0 }, radius: 0.7 },
     ],
-    goal: { x: 4.2, y: 1.65, z: 0 },
-    camera: { pos: [11, 9, 14], target: [0, 1.8, 0] },
+    goal: { x: 4.2, y: 0.45, z: 0 },
+    camera: { pos: [11, 9, 14], target: [0, 1.2, 0] },
     terrain: [
-      solid('launchRamp', 8, 3, 6, 'terracotta', { x: -6.0, y: 1.0, z: 0 }, { rotation: qz(-0.18), friction: 0.01 }),
-      solid('east', 6, 3, 6, 'limestone', { x: 6.0, y: 0.2, z: 0 }),        // top 0.95
-      solid('keystone', 8, 2, 4, 'slate', { x: 0, y: 0.43, z: 0 }),         // top 0.93, supports beams
+      // ramp right end top surface ≈ 1.03 (exact rotated-box geometry)
+      solid('launchRamp', 8, 3, 6, 'terracotta', { x: -6.0, y: 1.14, z: 0 }, { rotation: qz(-0.18), friction: 0.01 }),
+      solid('east', 6, 3, 6, 'limestone', { x: 6.0, y: -0.52, z: 0 }),      // top ≈ 0.23
+      // Static inclined foundation: the three beams rest directly on this -0.10 rad slope.
+      solid('keystone', 18, 2, 4, 'slate', { x: 0, y: -0.37, z: 0 }, { rotation: qz(-0.10), friction: 0.01 }),
     ],
     clusters: [
-      dyn('beamL', 6, 1, 4, 'wood', { x: -2.55, y: 1.18, z: 0 }),
-      dyn('beamM', 6, 1, 4, 'wood', { x: 0.0, y: 1.18, z: 0 }),
-      dyn('beamR', 6, 1, 4, 'wood', { x: 2.8, y: 1.18, z: 0 }),
-      courierSpec({ x: -7.2, y: 2.9, z: 0 }),
+      // Three low-friction beams seated flush on the inclined keystone
+      dyn('beamL', 6, 1, 4, 'wood', { x: -2.55, y: 0.633, z: 0 }, { rotation: qz(-0.10), friction: 0.01 }),
+      dyn('beamM', 6, 1, 4, 'wood', { x: 0.0, y: 0.378, z: 0 }, { rotation: qz(-0.10), friction: 0.01 }),
+      dyn('beamR', 6, 1, 4, 'wood', { x: 2.8, y: 0.098, z: 0 }, { rotation: qz(-0.10), friction: 0.01 }),
+      courierSpec({ x: -7.2, y: 2.45, z: 0 }),
     ],
     bonds: [],
     suggestedBonds: [['beamL', 'beamM', '+'], ['beamM', 'beamR', '+']],
@@ -96,8 +99,8 @@ export const LEVELS = [
     short: 'New atom',
     objective: 'The wood lattice cannot close the high triangle. Import the ANCHORSTONE from the external pedestal and carry it to the central arch.',
     rule: 'Fig 6 · Mixing old blocks makes no new block. Only IMPORT expands atoms(Γ) and moves reach.',
-    hint: 'Press 2 (IMPORT), click the glowing brass cube on the rear pedestal, then click the marker at the arch.',
-    bits: 24, actions: 5,
+    hint: 'Press 2 (IMPORT), click the brass cube on the rear pedestal, then click the glowing arch marker. Bond (3) the imported stone to both planks; F (PULSE) nudges the courier across.',
+    bits: 24, actions: 7,
     anchors: [
       { name: 'A', pos: { x: 5.5, y: 3.35, z: 0 }, radius: 0.7 },
       { name: 'B', pos: { x: -5.5, y: 2.35, z: 0 }, radius: 0.7 },
@@ -119,7 +122,7 @@ export const LEVELS = [
       courierSpec({ x: -5.5, y: 2.55, z: 0 }),
     ],
     bonds: [],
-    tools: ['lumen', 'import', 'bond', 'scan'],
+    tools: ['lumen', 'grab', 'bond', 'pulse', 'scan'],
     importTarget: { x: 0, y: 3.05, z: 0 },
   },
 
@@ -152,7 +155,7 @@ export const LEVELS = [
       courierSpec({ x: 4.0, y: 2.45, z: 0 }),
     ],
     bonds: [['seesaw', 'counter', '+']],
-    tools: ['lumen', 'import', 'bond', 'pulse', 'scan', 'phase'],
+    tools: ['lumen', 'grab', 'bond', 'pulse', 'scan', 'phase'],
   },
 
   // ────────────────────────────────────────────────────────────── 05
@@ -185,7 +188,7 @@ export const LEVELS = [
       courierSpec({ x: -5.8, y: 2.55, z: 0 }),
     ],
     bonds: [],
-    tools: ['lumen', 'import', 'bond', 'pulse', 'scan', 'phase'],
+    tools: ['lumen', 'grab', 'bond', 'pulse', 'scan', 'phase'],
     suggestedBonds: [['deckL', 'deckR', '+']],
   },
 
@@ -218,7 +221,7 @@ export const LEVELS = [
       courierSpec({ x: -6.0, y: 2.55, z: 0 }),
     ],
     bonds: [],
-    tools: ['lumen', 'import', 'bond', 'pulse', 'scan', 'phase'],
+    tools: ['lumen', 'grab', 'bond', 'pulse', 'scan', 'phase'],
     suggestedBonds: [['braceL', 'braceR', '∥']],
     importTarget: { x: 0, y: 3.4, z: 0 },
   },

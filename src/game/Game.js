@@ -301,11 +301,31 @@ export class Game {
     this.audio.click();
   }
 
+  /** Where a held cluster will land: snap to import target if aimed near it, else plane at grabHeight. */
+  _placementPoint() {
+    const target = this.held?.kind === 'import' ? this.level.importTarget : null;
+    if (target) {
+      const cam = this.view.camera;
+      const v = new THREE.Vector3(target.x, target.y, target.z).project(cam);
+      const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+      const px = (this.pointer.x * 0.5 + 0.5) * window.innerWidth;
+      const py = (-this.pointer.y * 0.5 + 0.5) * window.innerHeight;
+      if (Math.hypot(sx - px, sy - py) < 140) return { x: target.x, y: target.y, z: target.z, snapped: true };
+    }
+    const ray = this._pointerRay();
+    const dy = ray.dir.y;
+    if (Math.abs(dy) < 0.02) return { x: ray.origin.x + ray.dir.x * 8, y: this.grabHeight, z: ray.origin.z + ray.dir.z * 8 };
+    const t = (this.grabHeight - ray.origin.y) / dy;
+    if (t <= 0) return { x: ray.origin.x + ray.dir.x * 8, y: this.grabHeight, z: ray.origin.z + ray.dir.z * 8 };
+    return { x: ray.origin.x + ray.dir.x * t, y: this.grabHeight, z: ray.origin.z + ray.dir.z * t };
+  }
+
   _grabAction() {
     if (this.held) {
       // place held cluster at current ghost position
       this._snapshot();
-      const p = this.view.ghost.position;
+      const p = this._placementPoint();
       this.physics.teleport(this.held, { x: p.x, y: p.y, z: p.z });
       const isImport = this.held.kind === 'import';
       if (isImport && this.level.importTarget) {
@@ -541,7 +561,9 @@ export class Game {
     }
     // Lumen tool keeps the flashlight on while aiming (no held button needed);
     // other instruments shine while the mouse/trigger is held.
-    const beamOn = !this.globalFreeze && (this.firing || this.xrTrigger || this.instrument === 'lumen');
+    // Quick clicks (bond/import/scan) must not wake the world; a sustained hold shines.
+    const held = this.firing && (performance.now() - this.downAt > 220);
+    const beamOn = !this.globalFreeze && (held || this.xrTrigger || this.instrument === 'lumen');
     this.view.setBeam(origin, dir, this.beamWidth, beamOn);
     this.audio.beam(beamOn);
     this.hud.setBeam(beamOn);
@@ -579,9 +601,9 @@ export class Game {
     }
 
     // Ghost preview for grabbed cluster
-    if (this.held && picked) {
-      const p = picked.point;
-      this.view.ghost.position.set(p.x, Math.max(0.3, this.grabHeight), p.z);
+    if (this.held) {
+      const p = this._placementPoint();
+      this.view.ghost.position.set(p.x, Math.max(0.3, p.y), p.z);
       this.view.ghost.visible = true;
     }
 
