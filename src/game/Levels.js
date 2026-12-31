@@ -65,8 +65,8 @@ export const LEVELS = [
     short: 'Isomerism',
     objective: 'Join the three suspended beams across the chasm. Same voxels, different bond, different thing. Then light the courier across.',
     rule: 'Fig 12 · + WELD holds both, → SEQUENCE hinges, ⋛ CLAMP fails above load. BITS and ACTIONS stay separate.',
-    hint: 'Press 3 (BOND), pick + WELD, and click the seam between adjacent beams (B cycles bond).',
-    bits: 30, actions: 4, tools: ['lumen', 'bond', 'scan'],
+    hint: 'Press 3 (BOND), pick + WELD, click adjacent beams to join them. Then F (PULSE) behind the courier to send it across.',
+    bits: 30, actions: 6, tools: ['lumen', 'bond', 'pulse', 'scan'],
     anchors: [
       { name: 'A', pos: { x: 4.2, y: 1.65, z: 0 }, radius: 0.7 },
       { name: 'B', pos: { x: -4.0, y: 1.7, z: 0 }, radius: 0.7 },

@@ -235,7 +235,11 @@ export class Game {
       if (dist < 0.2) continue;
       const closest = ray.origin.clone().addScaledVector(ray.dir, dist);
       const d = closest.distanceTo(p);
-      if (d <= c.radius + 0.45 && (!best || dist < best.dist)) best = { cluster: c, point: closest, dist };
+      if (d > c.radius + 0.35) continue;
+      // Prefer the cluster whose centre is most centred under the cursor
+      // (normalised by its own radius), then break ties by depth.
+      const score = d / (c.radius + 0.15) + dist * 0.002;
+      if (!best || score < best.score) best = { cluster: c, point: closest, dist, score };
     }
     return best;
   }
@@ -385,13 +389,15 @@ export class Game {
     const ray = this._pointerRay();
     const hit = this._pickCluster();
     const point = hit ? hit.point : ray.origin.clone().addScaledVector(ray.dir, 9);
-    this.physics.explode({ x: point.x, y: point.y, z: point.z }, 3.2, 20);
+    const power = this.level.sandbox ? 22 : 9;
+    const radius = this.level.sandbox ? 3.4 : 2.2;
+    this.physics.explode({ x: point.x, y: point.y, z: point.z }, radius, power);
     // Custom solver: extra impulse + stress fracture on illuminated clusters
     for (const c of this.clusters) {
       if (c.static || c.removed) continue;
       const d = Math.hypot(c.state.pos.x - point.x, c.state.pos.y - point.y, c.state.pos.z - point.z);
-      if (d < 3.6 && c.lit > 0.05) {
-        const f = (1 - d / 3.6) * 24 * c.lit;
+      if (d < radius + 0.4 && c.lit > 0.05) {
+        const f = (1 - d / (radius + 0.4)) * (this.level.sandbox ? 24 : 8) * c.lit;
         const nx = (c.state.pos.x - point.x) / (d || 1);
         const ny = (c.state.pos.y - point.y) / (d || 1) + 0.45;
         const nz = (c.state.pos.z - point.z) / (d || 1);
