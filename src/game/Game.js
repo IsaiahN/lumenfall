@@ -159,10 +159,16 @@ export class Game {
       this.downAt = performance.now();
       this.downXY = [e.clientX, e.clientY];
       if (e.button === 2) this.dragging = true;
-      if (e.button === 0) { this.firing = true; this._updatePointer(e); }
+      if (e.button === 0) {
+        this.firing = true;
+        this.pressXY = [e.clientX, e.clientY];
+        this.pressMoved = false;
+        this._updatePointer(e);
+      }
     });
     canvas.addEventListener('pointermove', e => {
       this._updatePointer(e);
+      if (this.firing && this.pressXY && Math.hypot(e.clientX - this.pressXY[0], e.clientY - this.pressXY[1]) > 12) this.pressMoved = true;
       if (this.dragging) {
         const dx = e.clientX - this.downXY[0], dy = e.clientY - this.downXY[1];
         this.downXY = [e.clientX, e.clientY];
@@ -173,7 +179,7 @@ export class Game {
     canvas.addEventListener('pointerup', e => {
       if (e.button === 2) this.dragging = false;
       if (e.button === 0) {
-        const quick = performance.now() - this.downAt < 260;
+        const quick = !this.pressMoved;
         this.firing = false;
         if (quick && this.started && !this.solved) this._activate(e);
       }
@@ -562,7 +568,7 @@ export class Game {
     // Lumen tool keeps the flashlight on while aiming (no held button needed);
     // other instruments shine while the mouse/trigger is held.
     // Quick clicks (bond/import/scan) must not wake the world; a sustained hold shines.
-    const held = this.firing && (performance.now() - this.downAt > 220);
+    const held = this.firing && this.pressMoved;
     const beamOn = !this.globalFreeze && (held || this.xrTrigger || this.instrument === 'lumen');
     this.view.setBeam(origin, dir, this.beamWidth, beamOn);
     this.audio.beam(beamOn);

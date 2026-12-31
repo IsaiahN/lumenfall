@@ -100,30 +100,36 @@ export const LEVELS = [
     objective: 'The wood lattice cannot close the high triangle. Import the ANCHORSTONE from the external pedestal and carry it to the central arch.',
     rule: 'Fig 6 · Mixing old blocks makes no new block. Only IMPORT expands atoms(Γ) and moves reach.',
     hint: 'Press 2 (IMPORT), click the brass cube on the rear pedestal, then click the glowing arch marker. Bond (3) the imported stone to both planks; F (PULSE) nudges the courier across.',
-    bits: 24, actions: 7,
+    bits: 30, actions: 7,
     anchors: [
-      { name: 'A', pos: { x: 5.5, y: 3.35, z: 0 }, radius: 0.7 },
-      { name: 'B', pos: { x: -5.5, y: 2.35, z: 0 }, radius: 0.7 },
-      { name: 'C', pos: { x: 0, y: 3.35, z: 0 }, radius: 0.8 },
+      { name: 'A', pos: { x: 4.2, y: 1.3, z: 1.0 }, radius: 1.0 },
+      { name: 'B', pos: { x: -1.6, y: 2.2, z: 2.2 }, radius: 0.7 },
+      { name: 'C', pos: { x: 0, y: 2.55, z: 2.2 }, radius: 0.8 },
     ],
-    goal: { x: 5.5, y: 3.35, z: 0 },
-    camera: { pos: [12, 10, 15], target: [0, 2.4, 0] },
+    goal: { x: 4.2, y: 1.3, z: 1.0 },
+    camera: { pos: [12, 10, 15], target: [0, 2.2, 0] },
     terrain: [
-      solid('west', 6, 3, 6, 'limestone', { x: -5.5, y: 1.0, z: 0 }),
-      solid('east', 6, 5, 6, 'terracotta', { x: 5.5, y: 2.0, z: 0 }),
-      solid('ext', 4, 2, 3, 'slate', { x: 0, y: 0.5, z: -5.5 }),
-      solid('pillarL', 2, 4, 2, 'cobalt', { x: -2.2, y: 2.0, z: 0 }),
-      solid('pillarR', 2, 4, 2, 'cobalt', { x: 2.2, y: 2.0, z: 0 }),
+      solid('west', 8, 3, 6, 'limestone', { x: -5.5, y: 2.45, z: 0 }, { rotation: qz(-0.05), friction: 0.02 }),
+      solid('westRamp', 6, 1, 5, 'limestone', { x: -4.2, y: 2.784, z: 0 }, { rotation: qz(-0.18), friction: 0.01 }),
+      solid('launchRamp', 8, 2, 5, 'terracotta', { x: -2.8, y: 2.157, z: 0 }, { rotation: qz(-0.18), friction: 0.01 }),
+      solid('east', 6, 3, 6, 'terracotta', { x: 6.0, y: -0.105, z: 0 }),    // top ≈ 0.645
+      solid('ext', 4, 2, 3, 'slate', { x: 0, y: 0.5, z: -5.5 }),            // import pedestal
+      // Static continuous -0.14 rad courier lane (local time) — clear of the lattice
+      solid('bridgeBase', 20, 2, 6, 'slate', { x: 0.8, y: 0.85, z: 0 }, { rotation: qz(-0.14), friction: 0.01 }),
+      // Parallel side ledge carrying the dynamic triangulation lattice
+      solid('sideLedge', 14, 2, 4, 'slate', { x: 0.8, y: 0.85, z: 2.2 }, { rotation: qz(-0.14), friction: 0.01 }),
+      solid('sideStopE', 2, 3, 4, 'brass', { x: 4.6, y: 1.2, z: 2.2 }),
+      solid('sideStopW', 2, 3, 4, 'brass', { x: -3.0, y: 1.2, z: 2.2 }),
     ],
     clusters: [
-      dyn('plank1', 7, 1, 3, 'wood', { x: -2.5, y: 2.25, z: 0 }),
-      dyn('plank2', 7, 1, 3, 'wood', { x: 2.5, y: 3.25, z: 0 }),
-      importSpec('anchorstone', { x: 0, y: 2.15, z: -5.5 }),
-      courierSpec({ x: -5.5, y: 2.55, z: 0 }),
+      dyn('plank1', 7, 1, 3, 'wood', { x: -0.8, y: 1.819, z: 2.2 }, { rotation: qz(-0.14), friction: 0.01 }),
+      dyn('plank2', 7, 1, 3, 'wood', { x: 2.6, y: 1.343, z: 2.2 }, { rotation: qz(-0.14), friction: 0.01 }),
+      importSpec('anchorstone', { x: 0, y: 1.55, z: -5.5 }),
+      courierSpec({ x: -5.2, y: 4.0, z: 0 }),
     ],
     bonds: [],
     tools: ['lumen', 'grab', 'bond', 'pulse', 'scan'],
-    importTarget: { x: 0, y: 3.05, z: 0 },
+    importTarget: { x: 0, y: 2.25, z: 2.2 },
   },
 
   // ────────────────────────────────────────────────────────────── 04
