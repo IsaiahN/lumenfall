@@ -1,0 +1,21 @@
+{
+  "name": "lumenfall",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LUMENFALL - local-time voxel triangulation. Three.js + Box3D (Erin Catto) + custom local-time solver. Built for the PICO Space Program.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "serve": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "dependencies": {
+    "box3d-wasm": "^0.2.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0"
+  }
+}

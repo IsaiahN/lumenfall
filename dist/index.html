@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>LUMENFALL — Local-Time Voxel Triangulation</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d1420'/%3E%3Cpolygon points='16,4 28,26 4,26' fill='none' stroke='%23e3382f' stroke-width='3'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-C6cIlWWM.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-foTerbif.css">
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+
+  <!-- Cinematic vignette + scanline film overlay -->
+  <div id="vignette"></div>
+  <div id="beam-flash"></div>
+
+  <!-- Minimal camera readout (Solstice Metropolis inspired) -->
+  <div id="lens" class="mono">
+    <span id="fps">-- fps</span>
+    <span class="sep">·</span>
+    <span id="lens-val">24mm · f/4.0 · AF 18.0m</span>
+    <span class="sep">·</span>
+    <span id="solver-val">BOX3D + LOCAL-TIME</span>
+  </div>
+
+  <!-- Top-left level & objective -->
+  <div id="top-left" class="panel">
+    <div class="eyebrow mono">PICO SPACE PROGRAM // SPATIAL PHYSICS PUZZLE</div>
+    <div class="title-row">
+      <span class="brand">LUMEN<span>FALL</span></span>
+      <span id="level-tag" class="tag mono">01 / 07</span>
+    </div>
+    <div id="level-name">FIRST LIGHT</div>
+    <div id="objective" class="objective"></div>
+    <div id="rule-note" class="rule-note mono"></div>
+  </div>
+
+  <!-- Top-right: two currencies never summed (Fig 12) -->
+  <div id="top-right" class="panel mono">
+    <div class="cur-row"><span class="cur-label">BITS</span><span id="bits">--</span><span class="cur-sub">description</span></div>
+    <div class="cur-row"><span class="cur-label">ACTIONS</span><span id="actions">--</span><span class="cur-sub">testing</span></div>
+    <div class="tri-row">
+      <span>TRIANGLE</span>
+      <span id="tri-state" class="tri-pips"><i></i><i></i><i></i></span>
+    </div>
+    <div id="ground-state" class="ground-state">GROUND: UNSET</div>
+  </div>
+
+  <!-- Ambient music toggle (CC0 playlist, M key) -->
+  <button id="music-btn" class="link-btn mono" title="Toggle ambient music (M)">MUSIC ON [M]</button>
+
+  <!-- Bottom instrument dock -->
+  <div id="dock">
+    <div id="instruments"></div>
+    <div id="bond-strip" class="mono">
+      <span class="bond-hint">BOND</span>
+      <span id="bond-list"></span>
+    </div>
+  </div>
+
+  <!-- Bottom-left: per-slot residual ledger (Fig 1: never aggregated) -->
+  <div id="residuals" class="panel mono">
+    <div class="res-head">RESIDUAL LEDGER <span class="dim">per-slot · unaggregated</span></div>
+    <div id="res-list"></div>
+  </div>
+
+  <!-- Bottom-right controls -->
+  <div id="controls-hint" class="panel mono">
+    <div><b>LMB</b> shine / use · <b>RMB drag</b> orbit · <b>WASD</b> move</div>
+    <div><b>1-6</b> instrument · <b>B</b> bond · <b>F</b> pulse · <b>G</b> grab</div>
+    <div><b>Tab</b> scan · <b>Space</b> freeze · <b>Z</b> undo · <b>M</b> music · <b>R</b> reset · <b>N</b> next</div>
+    <div><b>Scroll</b> beam width · <button id="vr-btn" class="link-btn">ENTER VR</button></div>
+  </div>
+
+  <!-- Center crosshair / beam aperture indicator -->
+  <div id="reticle"><span></span></div>
+
+  <!-- Toast / guidance -->
+  <div id="toast" class="mono"></div>
+
+  <!-- Title / level select overlay -->
+  <div id="overlay" class="show">
+    <div class="overlay-inner">
+      <div class="overlay-eyebrow mono">BUILD WITH AI · PICO SPACE PROGRAM</div>
+      <h1>LUMEN<span>FALL</span></h1>
+      <p class="tagline">Time only moves where you shine the light.<br/>Triangulate the ground. Obey the six.</p>
+      <div class="overlay-rule mono">
+        <span>THREE.JS RENDER</span><i>·</i><span>BOX3D BY ERIN CATTO</span><i>·</i><span>CUSTOM LOCAL-TIME SOLVER</span>
+      </div>
+      <div id="level-grid"></div>
+      <div class="overlay-actions">
+        <button id="start-btn" class="primary">BEGIN SURVEY</button>
+        <button id="sandbox-btn" class="secondary">SOLSTICE SANDBOX</button>
+      </div>
+      <div class="overlay-foot mono">
+        Derived from the Tether figures: Fig 2 Ground · Fig 6 Import · Fig 12 Bond · Fig 13 Minimum Viable Set · Fig 1 Per-slot Residual
+      </div>
+    </div>
+  </div>
+
+  <!-- Win / fail banner -->
+  <div id="result" class="mono">
+    <div class="result-card">
+      <div id="result-kicker">TRIANGULATION COMPLETE</div>
+      <h2 id="result-title">GROUND SETTLED</h2>
+      <div id="result-detail"></div>
+      <div class="result-actions">
+        <button id="retry-btn" class="secondary">REPLAY (R)</button>
+        <button id="next-btn" class="primary">NEXT SURVEY (N)</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
