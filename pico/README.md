@@ -1,33 +1,50 @@
 # PICO APK host for LUMENFALL
 
-PICO OS 6 supports **WebXR** and the **WebSpatial SDK** alongside native PICO Spatial (Kotlin) and Unity. This folder scaffolds a minimal Android/Kotlin host that packages the built `dist/` web bundle into an installable APK for the PICO Space Pro headset and the official PICO Emulator.
+`LUMENFALL_PICO.apk` (repo root) is a ready-to-install debug-signed APK for PICO OS 6
+(PICO Space Pro / PICO 4 Ultra / official PICO Emulator), package `com.isaiahnwu.lumenfall`.
+It bundles the entire `dist/` web build and all three CC0 MP3 tracks offline.
 
-## Build steps (on a machine with the PICO toolchain)
+## How it works
 
-1. Install the official PICO CLI and run setup (installs PICO skills, SDKs, emulator):
-   ```bash
-   npm install -g @picoxr/pico-cli
-   pico-cli setup
-   ```
-   Canonical setup prompt: https://picospaceprogram.com/setup/native-kotlin.md
-   PICO developer console: https://developer.picoxr.com/
+`MainActivity.kt` is an Android WebView host using `androidx.webkit.WebViewAssetLoader`
+to serve `assets/web/` from a secure virtual origin
+`https://appassets.androidplatform.net/assets/web/index.html`. That origin gives WASM
+`fetch()`, WebAudio and `navigator.xr` a proper HTTPS secure context with zero network
+dependency. PICO OS 6 WebView supports WebXR; tap **ENTER VR** in the HUD to take over
+Full Space with controller tracking and `dom-overlay` HUD.
 
-2. Build the web bundle:
-   ```bash
-   npm install && npm run build
-   ```
+## Rebuild the APK
 
-3. Copy `dist/` into `pico/app/src/main/assets/web/` (the WebView loads `file:///android_asset/web/index.html`).
+```powershell
+# 1. Prerequisites (once per machine)
+node "C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js" i -g @picoxr/pico-cli
+node "C:\Users\Admin\AppData\Roaming\npm\node_modules\@picoxr\pico-cli\dist\index.js" setup --region us --yes
+# pico-cli setup installs JDK 21 at C:\Users\Admin\.pico\primer-cli\jdk\jdk-21.0.13.1+2
 
-4. Open `pico/` in Android Studio (or run `./gradlew assembleDebug`), then install on the PICO Emulator / PICO Space Pro:
-   ```bash
-   ./gradlew assembleDebug
-   adb install -r app/build/outputs/apk/debug/app-debug.apk
-   ```
+# 2. Build the web bundle and copy into Android assets
+node "C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js" run build
+Copy-Item dist\* pico\app\src\main\assets\web\ -Recurse -Force
 
-5. If the target WebView does not expose `navigator.xr`, wrap the same `dist/` bundle with the **PICO WebSpatial SDK** (`https://developer.picoxr.com/` → Web App) to upgrade the site into a full spatial WebXR app step by step, or host `dist/` over HTTPS and open it in the PICO Browser for judge testing.
+# 3. Build the installable APK
+$env:JAVA_HOME='C:\Users\Admin\.pico\primer-cli\jdk\jdk-21.0.13.1+2'
+.\gradlew.bat assembleDebug --no-daemon
+# output: pico\app\build\outputs\apk\debug\app-debug.apk
+```
 
-## Notes
-- `MainActivity.kt` enables hardware acceleration, DOM storage, fullscreen immersive mode, and file access for bundled assets.
-- `dist/` uses relative `./assets` and `./music` paths (see `vite.config.js` `base: './'`), so the entire game works offline.
-- The HTML HUD uses `dom-overlay` in `navigator.xr.requestSession` for in-headset visibility.
+If `local.properties` is absent, create it with `sdk.dir=<path to Android SDK>`.
+
+## Install & test
+
+```bash
+adb install -r LUMENFALL_PICO.apk
+# or: pico-cli app install LUMENFALL_PICO.apk
+```
+
+The official PICO Emulator (`pico-cli emulator start --avd Pico_Emulator_6_3`) supports
+WebXR/WebSpatial, but requires Windows hardware virtualization (Hyper-V or AEHD) to be
+enabled on the host machine.
+
+## References
+- Canonical setup prompt: https://picospaceprogram.com/setup/native-kotlin.md
+- PICO developer console: https://developer.picoxr.com/
+- PICO Web runtime overview: Web App / Browser / WebView all support the WebXR API.

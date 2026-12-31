@@ -74,7 +74,7 @@ Music: three CC0 1.0 ambient tracks by Tsorthan Grove via [nullrights.com](https
 
 ## PICO platform packaging
 
-See [pico/README.md](pico/README.md) for the Android / PICO Spatial SDK WebXR host scaffold, PICO CLI setup, emulator testing and APK build steps. The static `dist/` bundle uses relative paths so it can be packaged into app assets or hosted for the PICO Browser.
+An installable offline APK is included at [`LUMENFALL_PICO.apk`](LUMENFALL_PICO.apk) (`com.isaiahnwu.lumenfall`, PICO OS 6 WebView + WebXR host, full `dist/` and CC0 music bundled). See [pico/README.md](pico/README.md) for PICO CLI setup, emulator testing and Gradle rebuild steps. The static `dist/` bundle uses relative paths so it can also be hosted directly for the PICO Browser.
 
 ## Submission
 

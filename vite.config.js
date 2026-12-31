@@ -11,5 +11,9 @@ export default defineConfig({
   },
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['box3d-wasm'] },
-  server: { host: '127.0.0.1', port: 5173 },
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    watch: { ignored: ['**/pico/**', '**/dist/**', '**/.gradle/**'] },
+  },
 });

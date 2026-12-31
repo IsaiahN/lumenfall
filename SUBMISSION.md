@@ -20,7 +20,7 @@ Built agentically in OpenCode with frontier chat models: researched the Devpost 
 
 ## What to submit
 1. **Public repo:** https://github.com/IsaiahN/lumenfall (MIT license visible at top).
-2. **APK:** build from `pico/` using the PICO CLI / Android Studio (see `pico/README.md`), attach as a GitHub release asset or download link.
+2. **APK:** [`LUMENFALL_PICO.apk`](LUMENFALL_PICO.apk) at the repo root — debug-signed, offline bundle (`com.isaiahnwu.lumenfall`, minSdk 32 / targetSdk 35). Built with Gradle + `androidx.webkit.WebViewAssetLoader` from `pico/`; rebuild steps in `pico/README.md`.
 3. **Demo video (<3 min):** show the Lumen beam waking frozen voxels, bonding a bridge, importing an atom, closing the ground triangle, and the Solstice sandbox demolition; upload publicly to YouTube.
 4. **Testing instructions:** desktop `npm install && npm run dev`, or install the APK on PICO Space Pro / official PICO Emulator. Enter VR with the right controller trigger as the flashlight.
 
