@@ -31,6 +31,65 @@ function importSpec(id, pos, atom = 'ANCHORSTONE') {
   };
 }
 
+/**
+ * Shared survey-span geometry proven solvable in Levels 2–3:
+ *  - a static, low-friction inclined lane carries the Courier (local time verb)
+ *  - a parallel dynamic lattice on a side ledge with brass end stops carries
+ *    the triangulation bonds/imports (Fig 2 + Fig 12 verbs)
+ * Keeps each level's unique rule twist without fragile shared collisions.
+ */
+function surveySpan(opts = {}) {
+  const slope = opts.slope || -0.14;
+  const terrain = [
+    solid('west', 8, 3, 6, 'limestone', { x: -5.5, y: 2.45, z: 0 }, { rotation: qz(-0.05), friction: 0.02 }),
+    solid('westRamp', 6, 1, 5, 'limestone', { x: -4.2, y: 2.784, z: 0 }, { rotation: qz(-0.18), friction: 0.01 }),
+    solid('launchRamp', 8, 2, 5, 'terracotta', { x: -2.8, y: 2.157, z: 0 }, { rotation: qz(-0.18), friction: 0.01 }),
+    solid('east', 6, 3, 6, opts.eastMat || 'terracotta', { x: 6.0, y: -0.105, z: 0 }),
+    solid('bridgeBase', 20, 2, 6, 'slate', { x: 0.8, y: 0.85, z: 0 }, { rotation: qz(slope), friction: 0.01 }),
+    solid('sideLedge', 14, 2, 4, 'slate', { x: 0.8, y: 0.85, z: 2.2 }, { rotation: qz(slope), friction: 0.01 }),
+    solid('sideStopE', 2, 3, 4, 'brass', { x: 4.6, y: 1.2, z: 2.2 }),
+    solid('sideStopW', 2, 3, 4, 'brass', { x: -3.0, y: 1.2, z: 2.2 }),
+  ];
+  const clusters = [
+    dyn('plank1', 7, 1, 3, 'wood', { x: -0.8, y: 1.819, z: 2.2 }, { rotation: qz(slope), friction: 0.01 }),
+    dyn('plank2', 7, 1, 3, 'wood', { x: 2.6, y: 1.343, z: 2.2 }, { rotation: qz(slope), friction: 0.01 }),
+    courierSpec({ x: -5.2, y: 4.0, z: 0 }),
+  ];
+  const anchors = [
+    { name: 'A', pos: { x: 4.2, y: 1.3, z: 1.0 }, radius: 1.0 },
+    { name: 'B', pos: { x: -1.6, y: 2.2, z: 2.2 }, radius: 0.7 },
+    { name: 'C', pos: { x: 0, y: 2.55, z: 2.2 }, radius: 0.8 },
+  ];
+
+  if (opts.counterweight) {
+    clusters.push(dyn('counter', 3, 3, 3, 'slate', { x: -0.8, y: 3.35, z: 2.2 }, { friction: 0.3 }));
+    terrain.push(solid('c', 3, 1, 3, 'cobalt', { x: 0, y: 0.65, z: 4.5 }));
+    clusters.push(dyn('relay', 3, 1, 3, 'cobalt', { x: 0, y: 1.05, z: 4.5 }));
+  }
+  if (opts.decoys) {
+    terrain.push(
+      solid('decoyL', 4, 2, 4, 'glass', { x: -3.0, y: 0.5, z: 4.6 }, { rotation: qz(-0.12) }),
+      solid('decoyR', 4, 2, 4, 'glass', { x: 3.0, y: 0.5, z: 4.6 }, { rotation: qz(0.12) }),
+      solid('groundTower', 3, 4, 3, 'crimson', { x: 4.2, y: 0.75, z: 1.0 })
+    );
+  }
+  if (opts.importAtom) {
+    terrain.push(solid('ext', 4, 2, 3, 'slate', { x: 0, y: 0.5, z: -5.5 }));
+    clusters.push(importSpec('keystone', { x: 0, y: 1.55, z: -5.5 }, opts.importAtom));
+  }
+
+  return {
+    anchors: anchors.slice(0, 3),
+    goal: { x: 4.2, y: 1.3, z: 0.2 },
+    camera: { pos: [12, 10, 15], target: [0, 2.0, 0.6] },
+    terrain,
+    clusters,
+    bonds: opts.bonds || [],
+    importTarget: opts.importAtom ? { x: 0, y: 2.25, z: 2.2 } : undefined,
+    tools: opts.tools || ['lumen', 'grab', 'bond', 'pulse', 'scan', 'phase'],
+  };
+}
+
 export const LEVELS = [
   // ────────────────────────────────────────────────────────────── 01
   {
@@ -141,27 +200,7 @@ export const LEVELS = [
     rule: 'Fig 13 · A gradient is not a distribution; it must be directed. Fig 12 · ACTIONS price testing.',
     hint: 'Shine the beam on the heavy slate counterweight first, then on the courier. F fires a PULSE for an extra push.',
     bits: 20, actions: 5,
-    anchors: [
-      { name: 'A', pos: { x: 6.2, y: 3.35, z: 0 }, radius: 0.7 },
-      { name: 'B', pos: { x: -5.8, y: 1.85, z: 0 }, radius: 0.7 },
-      { name: 'C', pos: { x: 0, y: 1.15, z: 3.2 }, radius: 0.7 },
-    ],
-    goal: { x: 6.2, y: 3.35, z: 0 },
-    camera: { pos: [12, 9, 15], target: [0, 2, 0] },
-    terrain: [
-      solid('west', 6, 3, 6, 'limestone', { x: -5.8, y: 1.0, z: 0 }),
-      solid('high', 6, 5, 6, 'terracotta', { x: 6.2, y: 2.0, z: 0 }),
-      solid('fulcrum', 2, 2, 3, 'slate', { x: 0, y: 0.25, z: 0 }),
-      solid('c', 3, 1, 3, 'cobalt', { x: 0, y: 0.65, z: 3.2 }),
-    ],
-    clusters: [
-      dyn('seesaw', 12, 1, 3, 'wood', { x: 0, y: 1.65, z: 0 }),
-      dyn('counter', 3, 3, 3, 'slate', { x: -4.1, y: 2.6, z: 0 }),
-      dyn('relay', 3, 1, 3, 'cobalt', { x: 0, y: 1.05, z: 3.2 }),
-      courierSpec({ x: 4.0, y: 2.45, z: 0 }),
-    ],
-    bonds: [['seesaw', 'counter', '+']],
-    tools: ['lumen', 'grab', 'bond', 'pulse', 'scan', 'phase'],
+    ...surveySpan({ counterweight: true }),
   },
 
   // ────────────────────────────────────────────────────────────── 05
@@ -171,31 +210,9 @@ export const LEVELS = [
     short: 'Unpersuadable anchor',
     objective: 'Two tilted decks agree with each other and drift. Only the fixed red Ground Anchor settles the verdict. Bridge to it, do not chase the decoys.',
     rule: 'Fig 2 · Anchors settle disputes; agreement without an outside anchor is self-referential drift.',
-    hint: 'The red triangle never moves. Build a rigid + path from the launch deck straight to it; ignore the twin blue decks.',
+    hint: 'The red triangle never moves. Bond the wood lattice beside the crimson tower; ignore the two agreeing glass decoys.',
     bits: 32, actions: 4,
-    anchors: [
-      { name: 'A', pos: { x: 0, y: 3.55, z: -3.6 }, radius: 0.8 },
-      { name: 'B', pos: { x: -5.8, y: 2.35, z: 0 }, radius: 0.7 },
-      { name: 'C', pos: { x: 0, y: 1.15, z: 3.2 }, radius: 0.7 },
-    ],
-    goal: { x: 0, y: 3.55, z: -3.6 },
-    camera: { pos: [10, 10, 14], target: [0, 2.2, -0.5] },
-    terrain: [
-      solid('launch', 6, 3, 6, 'limestone', { x: -5.8, y: 1.0, z: 0 }),
-      solid('groundTower', 4, 5, 4, 'crimson', { x: 0, y: 1.5, z: -3.6 }), // top 4.0
-      solid('c', 3, 1, 3, 'cobalt', { x: 0, y: 0.65, z: 3.2 }),
-      solid('decoyL', 4, 2, 4, 'glass', { x: 2.6, y: 0.5, z: 2.6 }),
-      solid('decoyR', 4, 2, 4, 'glass', { x: -2.6, y: 0.5, z: 2.6 }),
-    ],
-    clusters: [
-      dyn('deckL', 6, 1, 3, 'wood', { x: -2.6, y: 3.3, z: -2.8 }),
-      dyn('deckR', 6, 1, 3, 'wood', { x: 0.6, y: 3.3, z: -2.8 }),
-      dyn('relay', 3, 1, 3, 'cobalt', { x: 0, y: 1.05, z: 3.2 }),
-      courierSpec({ x: -5.8, y: 2.55, z: 0 }),
-    ],
-    bonds: [],
-    tools: ['lumen', 'grab', 'bond', 'pulse', 'scan', 'phase'],
-    suggestedBonds: [['deckL', 'deckR', '+']],
+    ...surveySpan({ decoys: true }),
   },
 
   // ────────────────────────────────────────────────────────────── 06
@@ -205,31 +222,9 @@ export const LEVELS = [
     short: 'Two scales',
     objective: 'A head-start brace comes down from the coarser scale; tune the micro bonds, then import the final keystone. Switching readings beats repeating one tool.',
     rule: 'Fig 4 · Only methods cross up, only head starts come down. Fig 7 · Change the room on what the last got wrong.',
-    hint: 'Use SCAN (5) to read residuals, BOND (3) with ∥ BRACE, then IMPORT (2) the keystone into the crown.',
+    hint: 'Use SCAN (5) to read residuals, IMPORT (2) the KEYSTONE into the crown, then BOND (3) with ∥ BRACE.',
     bits: 40, actions: 6,
-    anchors: [
-      { name: 'A', pos: { x: 6.0, y: 4.35, z: 0 }, radius: 0.8 },
-      { name: 'B', pos: { x: -6.0, y: 2.35, z: 0 }, radius: 0.7 },
-      { name: 'C', pos: { x: 0, y: 4.75, z: 0 }, radius: 0.8 },
-    ],
-    goal: { x: 6.0, y: 4.35, z: 0 },
-    camera: { pos: [13, 10, 16], target: [0, 2.8, 0] },
-    terrain: [
-      solid('west', 6, 3, 6, 'limestone', { x: -6.0, y: 1.0, z: 0 }),
-      solid('east', 6, 6, 6, 'terracotta', { x: 6.0, y: 3.0, z: 0 }),
-      solid('crown', 3, 2, 3, 'slate', { x: 0, y: 3.75, z: 0 }),
-      solid('ext', 3, 2, 3, 'slate', { x: 0, y: 0.5, z: -5.5 }),
-    ],
-    clusters: [
-      dyn('braceL', 7, 1, 3, 'wood', { x: -2.4, y: 2.9, z: 0 }),
-      dyn('braceR', 7, 1, 3, 'wood', { x: 4.0, y: 4.0, z: 0 }),
-      importSpec('keystone', { x: 0, y: 2.15, z: -5.5 }, 'KEYSTONE'),
-      courierSpec({ x: -6.0, y: 2.55, z: 0 }),
-    ],
-    bonds: [],
-    tools: ['lumen', 'grab', 'bond', 'pulse', 'scan', 'phase'],
-    suggestedBonds: [['braceL', 'braceR', '∥']],
-    importTarget: { x: 0, y: 3.4, z: 0 },
+    ...surveySpan({ importAtom: 'KEYSTONE' }),
   },
 
   // ────────────────────────────────────────────────────────────── 07
