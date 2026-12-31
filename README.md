@@ -74,7 +74,9 @@ Music: three CC0 1.0 ambient tracks by Tsorthan Grove via [nullrights.com](https
 
 ## PICO platform packaging
 
-An installable offline APK is included at [`LUMENFALL_PICO.apk`](LUMENFALL_PICO.apk) (`com.isaiahnwu.lumenfall`, PICO OS 6 WebView + WebXR host, full `dist/` and CC0 music bundled). See [pico/README.md](pico/README.md) for PICO CLI setup, emulator testing and Gradle rebuild steps. The static `dist/` bundle uses relative paths so it can also be hosted directly for the PICO Browser.
+An installable offline APK is included at [`LUMENFALL_PICO.apk`](LUMENFALL_PICO.apk) and as an immutable [GitHub release v1.0.0](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk) (`com.isaiahnwu.lumenfall`, PICO OS 6 WebView + WebXR host, full `dist/` and CC0 music bundled). See [pico/README.md](pico/README.md) for PICO CLI setup, emulator testing and Gradle rebuild steps. The static `dist/` bundle uses relative paths so it can also be hosted directly for the PICO Browser.
+
+**Demo video:** https://youtu.be/DOtBmZedggA (2:51) · **Devpost submission:** https://devpost.com/software/lumenfall-qwl53a · [SUBMISSION.md](SUBMISSION.md)
 
 ## Submission
 

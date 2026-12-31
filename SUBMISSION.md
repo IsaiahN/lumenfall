@@ -18,11 +18,14 @@ A spatial voxel-physics puzzle where **time only moves where you shine the light
 ## How it was built (AI tools & models)
 Built agentically in OpenCode with frontier chat models: researched the Devpost rules, PICO developer space, reference X posts/videos and the Tether SVG figures; authored the Three.js scene, procedural material generator, Box3D WASM integration, custom local-time/bond/fracture solver, rule engine, HUD, WebXR controller input, and PICO packaging scaffold; verified visually in real Chrome and iterated on screenshots. Two parallel subagent rooms handled CC0 music curation/integration and genre-mechanic research. No third-party images or copyrighted audio — all textures are canvas-generated, SFX are WebAudio-synthesized, and the three ambient tracks are CC0 1.0 from nullrights.com.
 
-## What to submit
+## Submitted (2026-12-31)
 1. **Public repo:** https://github.com/IsaiahN/lumenfall (MIT license visible at top).
-2. **APK:** [`LUMENFALL_PICO.apk`](LUMENFALL_PICO.apk) at the repo root — debug-signed, offline bundle (`com.isaiahnwu.lumenfall`, minSdk 32 / targetSdk 35). Built with Gradle + `androidx.webkit.WebViewAssetLoader` from `pico/`; rebuild steps in `pico/README.md`.
-3. **Demo video (<3 min):** show the Lumen beam waking frozen voxels, bonding a bridge, importing an atom, closing the ground triangle, and the Solstice sandbox demolition; upload publicly to YouTube.
-4. **Testing instructions:** desktop `npm install && npm run dev`, or install the APK on PICO Space Pro / official PICO Emulator. Enter VR with the right controller trigger as the flashlight.
+2. **APK:** [`LUMENFALL_PICO.apk`](LUMENFALL_PICO.apk) — debug-signed, offline bundle (`com.isaiahnwu.lumenfall`, minSdk 32 / targetSdk 35), also published as an immutable GitHub release asset: https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk . Built with Gradle + `androidx.webkit.WebViewAssetLoader` from `pico/`; rebuild steps in `pico/README.md`.
+3. **Demo video (<3 min):** https://youtu.be/DOtBmZedggA (2:51) — title card, Surveys 01–03 & 06, ground triangle closure, Courier delivery, and Solstice Sandbox voxel fracture, with CC0 music (`Refraction` by Tsorthan Grove).
+4. **Devpost page:** https://devpost.com/software/lumenfall-qwl53a — track **Best Android Track Submission**; optional categories **Best Use of Agentic Workflow** and **Best Use of Frontier Models**; representative Isaiah Nwukor (United States); Emulator Project; full written description + testing instructions + AI tools disclosure.
+
+## Testing instructions
+Desktop: `npm install && npm run dev` → `http://127.0.0.1:5173/`. PICO OS 6: install the APK (no server needed), open LUMENFALL, tap **ENTER VR**, use right controller trigger as the flashlight and left controller for tools.
 
 ## Future plans
 - Additional surveys introducing `⇒` production bonds and `⋛` load clamps as first-class puzzle verbs.
