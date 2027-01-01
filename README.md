@@ -2,86 +2,93 @@
 
 **Time only moves where you shine the light.**
 
-A spatial voxel + rigid-body physics puzzle built for the **Build with AI — PICO Space Program** competition. Illuminate a frozen architectural diorama with your Lumen beam; only lit matter advances under gravity while everything in shadow freezes into an immovable collider. Bind three unpersuadable **Ground Anchors** into a triangle and deliver the Courier to the settled ground.
+You hold a flashlight. Everything it touches starts moving. Everything in the dark stops dead.
 
-- Rendering: **Three.js** (instanced voxels, procedural architectural textures, WebXR)
-- Rigid bodies: **Box3D by Erin Catto** (`box3d-wasm/standard`) with compound box hulls, joints, CCD, raycasts and explosions
-- Custom physics layer: per-cluster **local-time solver** (λ from beam exposure, `gravityScale` + dynamic/kinematic gating, bond isomerism, structural stress → connected-component fracture, lit↔frozen contact handoff), plus a pure-JS sequential-impulse fallback when WASM is unavailable
-- Zero external image/audio assets: all textures are generated on canvas, all SFX synthesized with WebAudio, and the bundled music is CC0 public domain
+That's the whole trick. LUMENFALL is a voxel physics puzzle for the [Build with AI, PICO Space Program](https://pico-space-program.devpost.com/) competition. You sweep a warm beam across a quiet little building. The pieces you light up wake up and fall. The ones you leave in shadow turn into solid walls you can lean on. Bind three Ground Anchors into a triangle and bring a small red courier to the settled ground.
+
+> *Time only moves where you shine the light. **The dark is a tool, not a pause.***
+
+## Try it in this order
+
+> ***Watch the [demo video](https://youtu.be/DOtBmZedggA). Download the [installable APK](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk). Open the [Devpost page](https://devpost.com/software/lumenfall-qwl53a) if you want the full story.***
+
+The source is open under MIT at [github.com/IsaiahN/lumenfall](https://github.com/IsaiahN/lumenfall). The app runs offline, so the APK needs no server.
 
 ## Run locally
 
 ```bash
 npm install
 npm run dev        # http://127.0.0.1:5173/
-npm run build      # static bundle in dist/ (relative ./assets + ./music paths)
+npm run build      # static bundle in dist/, relative ./assets + ./music paths
 npm run preview
 ```
 
-> Windows PowerShell users: if `npm.ps1` is blocked by execution policy, run
-> `node "C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js" install`.
+If Windows PowerShell blocks `npm.ps1`, run `node "C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js" install` instead.
 
 ## Controls
 
 | Input | Action |
 |---|---|
-| Mouse move | Aim the Lumen flashlight (always on in LUMEN mode) |
-| Hold LMB / VR trigger | Shine the beam while using another instrument |
-| RMB drag | Orbit camera (WASD pans, Shift+Scroll zooms) |
-| `1`–`6` | Lumen · Import · Bond · Pulse · Scan · Phase |
+| Mouse move | Aim the flashlight (always on in LUMEN mode) |
+| Hold left mouse / VR trigger | Shine while using another tool |
+| Right mouse drag | Orbit camera (WASD pans, Shift+Scroll zooms) |
+| `1` to `6` | Lumen, Import, Bond, Pulse, Scan, Phase |
 | `B` | Cycle bond type: `+` weld, `→` sequence, `⇒` produce, `−` sever, `⋛` clamp, `∥` brace |
-| `F` | Pulse (impulse + stress fracture, costs 1 ACTION) |
-| `G` | Grab / place cluster or imported atom (Q/E adjusts height) |
-| `Tab` | Scan: per-slot residual ledger and first broken link |
-| `Space` | Global freeze / resume |
-| `Z` | Undo last BITS/ACTIONS spend |
+| `F` | Pulse (a push plus stress fracture, costs 1 ACTION) |
+| `G` | Grab or place a cluster or imported atom (Q/E adjusts height) |
+| `Tab` | Scan: leftovers per slot and the first broken link |
+| `Space` | Freeze or resume everything |
+| `Z` | Undo the last BITS or ACTIONS spend |
 | `R` / `N` | Reset level / Next level |
-| `M` | Music mute / unmute |
-| Scroll | Beam aperture (width) |
+| `M` | Music on or off |
+| Scroll | Beam width |
 
-**WebXR:** click **ENTER VR**. Right controller trigger shines the Lumen beam and points all tools; left controller select uses the active tool, squeeze fires a Pulse, thumbstick cycles instruments. `dom-overlay` keeps the HUD visible in-headset.
+In VR, click **ENTER VR**. The right controller trigger shines the beam and aims every tool. The left controller select uses the active tool, squeeze fires a Pulse, and the thumbstick cycles tools. The HUD stays visible in the headset through `dom-overlay`.
 
-## Rules derived from the Tether figures
+## How it's built
 
-The mechanics are not decorative citations — they are enforced by `src/game/Rules.js` and `src/physics/PhysicsWorld.js`:
+- **Three.js** draws the instanced voxels, the volumetric beam, and the WebXR view.
+- **Box3D by Erin Catto** (`box3d-wasm/standard`) handles the rigid bodies, compound box hulls, joints, raycasts, and explosions.
+- **Our custom solver** gives each cluster its own local clock. It tracks beam exposure, gates gravity, handles bond types, and fractures clusters when stress builds up. There's a small pure JS fallback if WASM isn't available.
+- **No outside images or paid audio.** Every wall and tile is drawn on a canvas in code. Every sound effect is made in WebAudio. The three ambient tracks are CC0 1.0 by Tsorthan Grove from [nullrights.com](https://nullrights.com/), listed in [CREDITS_MUSIC.md](CREDITS_MUSIC.md).
 
-| Figure | Game mechanic |
+## Where the rules came from
+
+The rules come from the [Tether figures](https://github.com/IsaiahN/tether/tree/general-agent/figures/svg). They aren't just citations in a readme. `src/game/Rules.js` and `src/physics/PhysicsWorld.js` actually enforce them.
+
+| Figure | What it does in the game |
 |---|---|
-| **Fig 2 · The Ground** | Three fixed, unpersuadable Ground Anchors; static terrain never certifies an anchor — a dynamic, ground-connected, bonded cluster (or the courier) must settle it. Decoy decks can agree with each other and still be wrong. |
-| **Fig 12 · The Bond** | Same voxels + different bond = different collapse behaviour (`+ → ⇒ − ⋛ ∥`). **BITS** price description (bonds/imports) and **ACTIONS** price testing (pulses/placements); they are displayed and ranked separately, never summed. |
-| **Fig 13 · Minimum Viable Set** | Six load-bearing invariants evaluated per slot: states `space, time, energy` × structures `spectrum, gradient, network`. |
-| **Fig 6 · Closure & Import** | Recombining the starting palette cannot invent a new atom. Special `ANCHORSTONE` / `KEYSTONE` atoms must be physically imported from an external node. |
-| **Fig 1 · The Agent Loop** | Residual ledger is **per slot, never aggregated**; SCAN reveals which invariant is broken on each cluster. |
-| **Fig 7 · The Room Chain** | Repeating one instrument on one slot raises staleness ρ, eroding effectiveness; switching readings refreshes the channel. |
-| **Fig 3 · Dependency Chain** | The HUD names the *first* missing link rather than an average score. |
-| **Fig 14 · Six Readings** | Each instrument reads one property completely and is blind to the rest; Phase inverts the beam so time moves in shadow. |
+| **Fig 2, The Ground** | Three fixed anchors that can't be persuaded. Static stone never counts as an anchor. A live, ground connected, bonded cluster or the courier has to settle it. Decoys can agree with each other and still be wrong. |
+| **Fig 12, The Bond** | Same voxels, different bond, different collapse (`+ → ⇒ − ⋛ ∥`). **BITS** count what you describe. **ACTIONS** count what you test. They stay on separate lines and we save your best on both. |
+| **Fig 13, Minimum Viable Set** | Six things every slot has to keep true: states `space, time, energy` and structures `spectrum, gradient, network`. |
+| **Fig 6, Closure and Import** | You can't invent a special atom by mixing the starting palette. `ANCHORSTONE` and `KEYSTONE` have to be imported from an outside pedestal. |
+| **Fig 1, The Agent Loop** | Leftovers are tracked per slot, never lumped into one score. SCAN shows which rule is broken on each cluster. |
+| **Fig 7, The Room Chain** | Using one tool on one slot over and over raises staleness and makes it weaker. Switching readings refreshes the channel. |
+| **Fig 3, Dependency Chain** | The HUD names the first broken link instead of an average. |
+| **Fig 14, Six Readings** | Each tool reads one thing completely and misses the rest. Phase flips the beam so time moves in shadow. |
 
-## Surveys
+If you want to follow the bigger system behind the rules, [WATSON](https://github.com/IsaiahN/watson-gpt) is open too.
 
-1. **FIRST LIGHT** — local time: sweep the beam down a terracotta ramp to deliver the Courier.
-2. **THE BOND** — bond isomerism: weld three beams across a chasm before lighting them.
-3. **IMPORT** — import the ANCHORSTONE atom from an external pedestal to close the high triangle.
-4. **GRADIENT** — spend a directed difference (counterweight + pulse) to reach the high terrace.
-5. **THE GROUND** — two agreeing glass decoys drift; only the fixed red anchor settles the verdict.
-6. **ROUND TRIP** — macro head-start brace + micro bond tuning + keystone import.
-7. **SOLSTICE SANDBOX** — free architectural destruction with PULSE and local time.
+## The surveys
+
+1. **FIRST LIGHT.** Sweep the beam down a terracotta ramp to bring the courier home.
+2. **THE BOND.** Weld three beams across a gap before you light them.
+3. **IMPORT.** Bring an Anchorstone in from a side pedestal and bond it to both planks.
+4. **GRADIENT.** Wake a heavy slate block to tip the lane. A difference is something you can spend.
+5. **THE GROUND.** Two glass decks agree with each other. Neither one holds. Build toward the red triangle.
+6. **ROUND TRIP.** Scan the leftovers, import a Keystone, close the brace, and deliver the courier.
+7. **SOLSTICE SANDBOX.** Knock a whole courtyard apart with Pulse and local time.
 
 ## Art direction
 
-Procedural canvas materials (terracotta brick, warm limestone stucco, cobalt-and-white ceramic rosette tile, brushed brass, cedar slats, solar blue glass, charcoal slate, crimson lacquer), golden-hour directional sunlight with deep blue frozen shadows, a volumetric amber Lumen cone, and Daedalus-inspired white triangular ground gates.
+The materials are drawn in code: terracotta brick, warm limestone stucco, cobalt and white rosette tile, brushed brass, cedar slats, solar blue glass, charcoal slate, and crimson lacquer. Golden hour sun hits one side while the frozen side sits in deep blue shadow. A volumetric amber cone shows where time is moving. The triangular ground gates borrow their crisp white shape from Daedalus on Quest.
 
-Music: three CC0 1.0 ambient tracks by Tsorthan Grove via [nullrights.com](https://nullrights.com/) — see [CREDITS_MUSIC.md](CREDITS_MUSIC.md).
+## PICO packaging
 
-## PICO platform packaging
+[`LUMENFALL_PICO.apk`](LUMENFALL_PICO.apk) is in the repo, and the same signed build is an immutable [GitHub release v1.0.0](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk). Package name is `com.isaiahnwu.lumenfall`, minSdk 32, targetSdk 35. The Android host uses `WebViewAssetLoader` to serve the bundled `dist/` and CC0 music from a secure local origin, so WASM, audio, and WebXR all work offline. Rebuild steps are in [pico/README.md](pico/README.md).
 
-An installable offline APK is included at [`LUMENFALL_PICO.apk`](LUMENFALL_PICO.apk) and as an immutable [GitHub release v1.0.0](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk) (`com.isaiahnwu.lumenfall`, PICO OS 6 WebView + WebXR host, full `dist/` and CC0 music bundled). See [pico/README.md](pico/README.md) for PICO CLI setup, emulator testing and Gradle rebuild steps. The static `dist/` bundle uses relative paths so it can also be hosted directly for the PICO Browser.
-
-**Demo video:** https://youtu.be/DOtBmZedggA (2:51) · **Devpost submission:** https://devpost.com/software/lumenfall-qwl53a · [SUBMISSION.md](SUBMISSION.md)
-
-## Submission
-
-See [SUBMISSION.md](SUBMISSION.md) for the Devpost description draft, track/category choices, and testing instructions.
+A browser mirror of the demo lives at [LUMENFALL_DEMO.mp4](LUMENFALL_DEMO.mp4), and the full write up is in [SUBMISSION.md](SUBMISSION.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Third-party credits in [CREDITS_MUSIC.md](CREDITS_MUSIC.md).
+MIT. See [LICENSE](LICENSE). Music credits are in [CREDITS_MUSIC.md](CREDITS_MUSIC.md).
