@@ -9,7 +9,7 @@ export class HUD {
       'fps', 'lens-val', 'solver-val', 'level-tag', 'level-name', 'objective', 'rule-note',
       'bits', 'actions', 'tri-state', 'ground-state', 'instruments', 'bond-list', 'bond-strip',
       'residuals', 'res-list', 'toast', 'overlay', 'level-grid', 'result', 'result-kicker',
-      'result-title', 'result-detail', 'beam-flash', 'music-btn',
+      'result-title', 'result-detail', 'beam-flash', 'music-btn', 'toast-text', 'reticle',
     ].map(id => [id, document.getElementById(id)]));
     this.toastTimer = null;
     this._buildDock();
@@ -27,7 +27,7 @@ export class HUD {
       const d = document.createElement('div');
       d.className = 'inst';
       d.dataset.id = inst.id;
-      d.innerHTML = `<span class="num">${inst.num}</span><span class="glyph">${inst.glyph}</span><span class="name">${inst.name}</span><span class="sub">${inst.sub}</span>`;
+      d.innerHTML = `<span class="num">${inst.num}</span><span class="glyph"><svg aria-hidden="true"><use href="#ico-${inst.id}"/></svg></span><span class="name">${inst.name}</span><span class="sub">${inst.sub}</span>`;
       d.title = inst.desc;
       d.addEventListener('click', () => this.h.instrument(inst.id));
       this.el.instruments.appendChild(d);
@@ -112,7 +112,10 @@ export class HUD {
     [...this.el['bond-list'].children].forEach(c => c.classList.toggle('active', c.dataset.sym === sym));
   }
 
-  setBeam(on) { this.el['beam-flash'].classList.toggle('on', on); }
+  setBeam(on) {
+    this.el['beam-flash'].classList.toggle('on', on);
+    this.el.reticle.classList.toggle('on', on);
+  }
 
   setMusic(state) {
     this.el['music-btn'].textContent = state === 'on' ? 'MUSIC ON [M]'
@@ -123,7 +126,7 @@ export class HUD {
   }
 
   toast(msg, ms = 3200) {
-    this.el.toast.textContent = msg;
+    this.el['toast-text'].textContent = msg;
     this.el.toast.classList.add('show');
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => this.el.toast.classList.remove('show'), ms);
@@ -131,6 +134,7 @@ export class HUD {
 
   update(status, perf) {
     this.el.fps.textContent = `${perf.fps} fps`;
+    this.el.reticle.style.setProperty('--ap', `${Math.round(Math.max(18, Math.min(42, 12 + perf.beamWidth * 3.2)))}px`);
     this.el['lens-val'].textContent = `24mm · f/4.0 · AF ${perf.dist.toFixed(1)}m · BEAM ${perf.beamWidth.toFixed(1)}m`;
     this.el.bits.textContent = status.bits;
     this.el.actions.textContent = status.actions;
