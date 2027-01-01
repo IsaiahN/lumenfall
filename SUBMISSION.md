@@ -17,17 +17,19 @@
 
 ## Elevator pitch
 
-A voxel physics puzzle where time only moves where you shine a light. Wake frozen blocks, join three anchors into a triangle, and guide a courier home on PICO.
+A PICO VR voxel physics puzzle game about triangulation. Bind three Ground Anchors and bring the courier home.
 
 ## About the project
 
 ### What the game is
 
-You hold a flashlight. Everything it touches starts moving. Everything in the dark stops dead.
+LUMENFALL is a PICO VR voxel physics puzzle game about triangulation. You bind three Ground Anchors into a triangle, settle the ground, and bring a small red courier home.
 
-That's the whole trick. LUMENFALL is a voxel physics puzzle for PICO OS 6. You sweep a warm beam across a quiet little building. The blocks you light up wake up and fall. The ones you leave in shadow freeze into solid walls. Bind three Ground Anchors into a triangle and bring a small red courier to the settled ground.
+Each survey hands you a quiet architectural diorama and a few instruments. You sweep the Lumen beam to wake the blocks you want to move, leave other blocks frozen in place as walls, weld or brace them together, import special atoms from outside the room, and scan for the first broken link. The goal is always the same: close the triangle and deliver the courier.
 
-> *Time only moves where you shine the light. **The dark is a tool, not a pause.***
+> *Three anchors hold the verdict. **Everything else is setup.***
+
+It's a VR game first. Install the APK on PICO OS 6, tap ENTER VR, and use the right controller trigger to aim. It also runs in a desktop browser.
 
 ### How you play
 

@@ -1,12 +1,12 @@
 # LUMENFALL
 
-**Time only moves where you shine the light.**
+**A PICO VR voxel physics puzzle game about triangulation.**
 
-You hold a flashlight. Everything it touches starts moving. Everything in the dark stops dead.
+You bind three Ground Anchors into a triangle, settle the ground, and bring a small red courier home.
 
-That's the whole trick. LUMENFALL is a voxel physics puzzle for the [Build with AI, PICO Space Program](https://pico-space-program.devpost.com/) competition. You sweep a warm beam across a quiet little building. The pieces you light up wake up and fall. The ones you leave in shadow turn into solid walls you can lean on. Bind three Ground Anchors into a triangle and bring a small red courier to the settled ground.
+LUMENFALL is a VR game built for the [Build with AI, PICO Space Program](https://pico-space-program.devpost.com/) competition. Each survey hands you a quiet architectural diorama and a few instruments. You sweep the Lumen beam to wake the blocks you want to move, leave other blocks frozen in place as walls, weld or brace them together, import special atoms from outside the room, and scan for the first broken link. The goal is always the same: close the triangle and deliver the courier. It also runs in a desktop browser.
 
-> *Time only moves where you shine the light. **The dark is a tool, not a pause.***
+> *Three anchors hold the verdict. **Everything else is setup.***
 
 ## Try it in this order
 
