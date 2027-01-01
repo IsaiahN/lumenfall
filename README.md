@@ -8,6 +8,8 @@ LUMENFALL is a VR game built for the [Build with AI, PICO Space Program](https:/
 
 > *Three anchors hold the verdict. **Everything else is setup.***
 
+![LUMENFALL gameplay: the Lumen beam sweeps a terracotta survey ramp on a bright stylized island](screenshots/gameplay-first-light.jpg)
+
 ## Try it in this order
 
 > ***Watch the [demo video](https://youtu.be/DOtBmZedggA). Download the [installable APK](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk). Open the [Devpost page](https://devpost.com/software/lumenfall-qwl53a) if you want the full story.***
@@ -84,6 +86,14 @@ If you want to follow the bigger system behind the rules, [WATSON](https://githu
 The world is a bright stylized outdoor island under a painted cyan sky, with rolling spring grass, rounded cream-rock mesas capped in green, chunky low-poly pines, wildflowers, and turquoise lakes. Everything outside the puzzle terrace stays clear of the play space, and the scenery is procedural so the APK needs no image files.
 
 The diorama materials are drawn in code too: terracotta brick, warm limestone stucco, cobalt and white rosette tile, brushed brass, cedar slats, solar blue glass, charcoal slate, and crimson lacquer. Bright sun hits one side while frozen blocks sit in cool blue shadow. A warm amber cone shows where the Lumen beam lands. The triangular ground gates borrow their crisp white shape from Daedalus on Quest.
+
+### More screenshots
+
+| | |
+|---|---|
+| <img src="screenshots/title-screen.jpg" alt="Title folio" width="420"/> | <img src="screenshots/gameplay-bond.jpg" alt="The Bond survey" width="420"/> |
+| <img src="screenshots/gameplay-scan-ledger.jpg" alt="Scan and the residual ledger" width="420"/> | <img src="screenshots/gameplay-sandbox.jpg" alt="Solstice Sandbox" width="420"/> |
+| <img src="screenshots/result-ground-settled.jpg" alt="Ground settled certificate" width="420"/> | |
 
 ## PICO packaging
 
