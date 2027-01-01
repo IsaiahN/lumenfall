@@ -81,7 +81,7 @@ function surveySpan(opts = {}) {
   return {
     anchors: anchors.slice(0, 3),
     goal: { x: 4.2, y: 1.3, z: 0.2 },
-    camera: { pos: [12, 10, 15], target: [0, 2.0, 0.6] },
+    camera: { pos: [13, 6.4, 16], target: [0, 2.0, 0.6] },
     terrain,
     clusters,
     bonds: opts.bonds || [],
@@ -106,7 +106,7 @@ export const LEVELS = [
       { name: 'C', pos: { x: 0.0, y: 0.91, z: 2.6 }, radius: 0.7 },
     ],
     goal: { x: 5.4, y: 0.91, z: 0 },
-    camera: { pos: [10.5, 8.5, 13.5], target: [0, 1.5, 0] },
+    camera: { pos: [12, 6.0, 15], target: [0, 1.8, 0] },
     terrain: [
       solid('launch', 8, 3, 6, 'limestone', { x: -5.0, y: 1.0, z: 0 }),     // top y = 1.75, right edge -3.0
       solid('ramp', 15, 1, 5, 'terracotta', { x: 0.8, y: 0.833, z: 0 }, { rotation: qz(-0.18), friction: 0.01 }),
@@ -132,7 +132,7 @@ export const LEVELS = [
       { name: 'C', pos: { x: 0, y: 1.05, z: 0 }, radius: 0.7 },
     ],
     goal: { x: 4.2, y: 0.45, z: 0 },
-    camera: { pos: [11, 9, 14], target: [0, 1.2, 0] },
+    camera: { pos: [12, 6.2, 15], target: [0, 1.6, 0] },
     terrain: [
       // ramp right end top surface ≈ 1.03 (exact rotated-box geometry)
       solid('launchRamp', 8, 3, 6, 'terracotta', { x: -6.0, y: 1.14, z: 0 }, { rotation: qz(-0.18), friction: 0.01 }),
@@ -166,7 +166,7 @@ export const LEVELS = [
       { name: 'C', pos: { x: 0, y: 2.55, z: 2.2 }, radius: 0.8 },
     ],
     goal: { x: 4.2, y: 1.3, z: 1.0 },
-    camera: { pos: [12, 10, 15], target: [0, 2.2, 0] },
+    camera: { pos: [13, 6.6, 16], target: [0, 2.2, 0] },
     terrain: [
       solid('west', 8, 3, 6, 'limestone', { x: -5.5, y: 2.45, z: 0 }, { rotation: qz(-0.05), friction: 0.02 }),
       solid('westRamp', 6, 1, 5, 'limestone', { x: -4.2, y: 2.784, z: 0 }, { rotation: qz(-0.18), friction: 0.01 }),
@@ -242,7 +242,7 @@ export const LEVELS = [
       { name: 'C', pos: { x: 0, y: 1.3, z: 4.5 }, radius: 0.7 },
     ],
     goal: { x: 0, y: -20, z: 0 },
-    camera: { pos: [14, 12, 16], target: [0, 2, 0] },
+    camera: { pos: [15, 7.2, 17], target: [0, 2.0, 0] },
     terrain: [
       solid('plaza', 20, 1, 20, 'limestone', { x: 0, y: -0.25, z: 0 }),
       solid('plinthA', 3, 1, 3, 'terracotta', { x: -4.5, y: 0.75, z: 0 }),

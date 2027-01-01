@@ -7,6 +7,21 @@ const LIT_TINT = new THREE.Color(0xfff4e2);
 const HOT_TINT = new THREE.Color(0xff6b52);
 const SCAN_TINT = new THREE.Color(0x62d9ff);
 
+function seeded(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+
+function setInst(inst, i, x, y, z, sx, sy, sz, ry = 0, color = null) {
+  const d = setInst._d || (setInst._d = new THREE.Object3D());
+  d.position.set(x, y, z);
+  d.rotation.set(0, ry, 0);
+  d.scale.set(sx, sy, sz);
+  d.updateMatrix();
+  inst.setMatrixAt(i, d.matrix);
+  if (color) inst.setColorAt(i, color);
+}
+
 /** Three.js presentation layer for LUMENFALL. */
 export class SceneView {
   constructor(canvas) {
@@ -17,13 +32,13 @@ export class SceneView {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.3;
+    this.renderer.toneMappingExposure = 1.12;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.xr.enabled = true;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x1b2940);
-    this.scene.fog = new THREE.FogExp2(0x1b2940, 0.014);
+    this.scene.background = new THREE.Color(0x56c6ec);
+    this.scene.fog = new THREE.FogExp2(0xa4dff0, 0.0062);
 
     this.camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.05, 160);
     this.camera.position.set(10.5, 8.5, 13.5);
@@ -47,62 +62,277 @@ export class SceneView {
     window.addEventListener('resize', () => this.resize());
   }
 
+  /**
+   * Bright stylized outdoor island: painted cyan sky, spring grass, rounded
+   * cream-rock mesas with green caps, chunky low-poly trees, and turquoise
+   * lakes. Everything is procedural so the offline APK needs no image files.
+   * The central 24m radius stays clear for the puzzle terrace.
+   */
   _buildEnvironment() {
-    // Golden-hour sky dome gradient (Tykra / Solstice warm daylight)
+    this._buildSky();
+    this._buildGround();
+    this._buildIslandScenery();
+
+    const sun = new THREE.DirectionalLight(0xfff0cc, 2.5);
+    sun.position.set(18, 24, 12);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+    sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
+    sun.shadow.camera.near = 1; sun.shadow.camera.far = 70;
+    sun.shadow.bias = -0.0006;
+    this.scene.add(sun);
+    this.sun = sun;
+
+    this.scene.add(new THREE.HemisphereLight(0x9ee3ff, 0x62a83d, 1.1));
+    this.scene.add(new THREE.AmbientLight(0xb6dff2, 0.22));
+  }
+
+  _buildSky() {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+    const g = c.getContext('2d');
+    const rnd = seeded(77);
+    const grd = g.createLinearGradient(0, 0, 0, 512);
+    grd.addColorStop(0, '#0b76cc');
+    grd.addColorStop(.34, '#1ea8e6');
+    grd.addColorStop(.58, '#4ed0f2');
+    grd.addColorStop(.74, '#9be6f5');
+    grd.addColorStop(1, '#a7e3ba');
+    g.fillStyle = grd; g.fillRect(0, 0, 1024, 512);
+
+    // Warm sun bloom aligned with the directional light
+    const sx = 640, sy = 168;
+    const glow = g.createRadialGradient(sx, sy, 4, sx, sy, 165);
+    glow.addColorStop(0, 'rgba(255,252,224,0.95)');
+    glow.addColorStop(.16, 'rgba(255,238,178,0.45)');
+    glow.addColorStop(1, 'rgba(255,238,178,0)');
+    g.fillStyle = glow; g.fillRect(sx - 170, sy - 170, 340, 340);
+    g.fillStyle = '#fffbe6'; g.beginPath(); g.arc(sx, sy, 15, 0, Math.PI * 2); g.fill();
+
+    // Sweeping hand-painted cloud streaks (the bright Fortnite sky signature)
+    g.lineCap = 'round';
+    for (let i = 0; i < 26; i++) {
+      const x = rnd() * 1024, y = 52 + rnd() * 215;
+      const len = 110 + rnd() * 260, bend = (rnd() - .5) * 70;
+      const thick = 6 + rnd() * 16;
+      g.beginPath();
+      g.moveTo(x - len / 2, y);
+      g.quadraticCurveTo(x, y + bend, x + len / 2, y - bend * .35);
+      g.strokeStyle = 'rgba(118,196,232,0.35)';
+      g.lineWidth = thick + 5;
+      g.stroke();
+      g.beginPath();
+      g.moveTo(x - len / 2, y - 3);
+      g.quadraticCurveTo(x, y + bend - 3, x + len / 2, y - bend * .35 - 3);
+      g.strokeStyle = `rgba(255,255,255,${0.62 + rnd() * .36})`;
+      g.lineWidth = thick;
+      g.stroke();
+    }
+    // A few puffy cumulus clusters along the horizon band
+    for (let i = 0; i < 9; i++) {
+      const cx = rnd() * 1024, cy = 225 + rnd() * 60, w = 28 + rnd() * 46;
+      for (let j = 0; j < 4; j++) {
+        g.fillStyle = j % 2 ? '#e6f6fb' : '#ffffff';
+        g.beginPath();
+        g.ellipse(cx + (j - 1.5) * w * .6, cy + (j === 1 || j === 2 ? -6 : 3), w * .62, w * .36, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
     const sky = new THREE.Mesh(
-      new THREE.SphereGeometry(90, 32, 16),
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide, depthWrite: false,
-        uniforms: { top: { value: new THREE.Color(0x1a3154) }, mid: { value: new THREE.Color(0x6c849b) }, low: { value: new THREE.Color(0xd9ab86) } },
-        vertexShader: `varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-        fragmentShader: `uniform vec3 top,mid,low; varying vec3 vP; void main(){ float h=normalize(vP).y; vec3 c = h>0.0 ? mix(mid,top,pow(h,0.65)) : mix(mid,low,pow(-h,0.5)); gl_FragColor=vec4(c,1.0); }`,
-      })
+      new THREE.SphereGeometry(105, 40, 20),
+      new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, fog: false })
     );
     this.scene.add(sky);
+  }
 
-    // Matte warm sand survey floor with procedural grain
-    const fc = document.createElement('canvas'); fc.width = fc.height = 256;
-    const fg = fc.getContext('2d');
-    fg.fillStyle = '#c4ad95'; fg.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 4000; i++) {
-      const x = Math.random() * 256, y = Math.random() * 256;
-      fg.fillStyle = Math.random() > .5 ? 'rgba(255,238,214,0.06)' : 'rgba(80,60,45,0.06)';
-      fg.fillRect(x, y, 1 + Math.random() * 2, 1 + Math.random() * 2);
+  _buildGround() {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d');
+    const rnd = seeded(131);
+    g.fillStyle = '#5db43c'; g.fillRect(0, 0, 512, 512);
+    // Broad organic patches instead of regular mowing stripes
+    for (let i = 0; i < 46; i++) {
+      const x = rnd() * 512, y = rnd() * 512, rad = 26 + rnd() * 75;
+      const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+      const warm = rnd() > .45;
+      grd.addColorStop(0, warm ? 'rgba(142,220,84,0.24)' : 'rgba(42,124,38,0.20)');
+      grd.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grd; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
     }
-    const floorTex = new THREE.CanvasTexture(fc);
-    floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
-    floorTex.repeat.set(20, 20);
-    floorTex.colorSpace = THREE.SRGBColorSpace;
+    // Stylized grass brush strokes and flower specks
+    for (let i = 0; i < 3600; i++) {
+      const x = rnd() * 512, y = rnd() * 512;
+      const t = rnd();
+      g.fillStyle = t < .4 ? 'rgba(142,220,82,0.35)' : t < .8 ? 'rgba(42,124,36,0.25)' : 'rgba(240,228,130,0.4)';
+      g.fillRect(x, y, 2 + rnd() * 6, 1 + rnd() * 2);
+    }
+    for (let i = 0; i < 90; i++) {
+      g.fillStyle = ['#ffe469', '#fff5d6', '#ff8e72', '#8ed8ff'][Math.floor(rnd() * 4)];
+      g.beginPath(); g.arc(rnd() * 512, rnd() * 512, 1.2 + rnd() * 1.4, 0, Math.PI * 2); g.fill();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(20, 20);
+    tex.colorSpace = THREE.SRGBColorSpace;
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(160, 160),
-      new THREE.MeshStandardMaterial({ map: floorTex, color: 0xffffff, roughness: 0.97, metalness: 0 })
+      new THREE.PlaneGeometry(180, 180),
+      new THREE.MeshStandardMaterial({ map: tex, color: 0xffffff, roughness: 0.96, metalness: 0 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.65;
     floor.receiveShadow = true;
     this.scene.add(floor);
 
-    const grid = new THREE.GridHelper(60, 60, 0x8a7563, 0x8a7563);
-    grid.position.y = -0.64;
-    grid.material.opacity = 0.14;
+    const grid = new THREE.GridHelper(60, 60, 0x2d6c2a, 0x2d6c2a);
+    grid.position.y = -0.635;
+    grid.material.opacity = 0.05;
     grid.material.transparent = true;
     this.scene.add(grid);
 
-    const sun = new THREE.DirectionalLight(0xffd9ab, 3.2);
-    sun.position.set(14, 16, 9);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.left = -20; sun.shadow.camera.right = 20;
-    sun.shadow.camera.top = 20; sun.shadow.camera.bottom = -20;
-    sun.shadow.camera.near = 1; sun.shadow.camera.far = 55;
-    sun.shadow.bias = -0.0006;
-    this.scene.add(sun);
-    this.sun = sun;
+    // Brass survey ring around the play terrace
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(12.4, 12.56, 72),
+      new THREE.MeshBasicMaterial({ color: 0xf2d9a0, transparent: true, opacity: .42, side: THREE.DoubleSide, depthWrite: false })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = -0.62;
+    this.scene.add(ring);
+    const ticks = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(0.12, 0.02, 0.65),
+      new THREE.MeshBasicMaterial({ color: 0xf2d9a0, transparent: true, opacity: .5 }),
+      36
+    );
+    for (let i = 0; i < 36; i++) {
+      const a = i / 36 * Math.PI * 2;
+      setInst(ticks, i, Math.sin(a) * 12.8, -0.62, Math.cos(a) * 12.8, 1, 1, i % 3 === 0 ? 1.6 : 1, a);
+    }
+    ticks.instanceMatrix.needsUpdate = true;
+    this.scene.add(ticks);
+  }
 
-    const hemi = new THREE.HemisphereLight(0xb9d4f2, 0x8c6f57, 1.35);
-    this.scene.add(hemi);
-    const ambient = new THREE.AmbientLight(0x6a84a6, 0.42);
-    this.scene.add(ambient);
+  _buildIslandScenery() {
+    const rnd = seeded(2027);
+    const flat = (color) => new THREE.MeshStandardMaterial({ color, roughness: .92, metalness: 0, flatShading: true });
+    const ringPos = (min, max) => {
+      const a = rnd() * Math.PI * 2, r = min + rnd() * (max - min);
+      return [Math.cos(a) * r, Math.sin(a) * r, a];
+    };
+
+    // Rounded cream-rock mesas capped with bright grass (Fortnite "IKEA hills")
+    const HILLS = 12;
+    // Rounded, tapered rock profile with a grassy plateau on top
+    const rockProfile = [
+      [1.45, -0.5], [1.34, -0.28], [1.16, -0.02], [1.0, 0.28], [0.93, 0.48], [0.9, 0.5],
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    const rock = new THREE.InstancedMesh(new THREE.LatheGeometry(rockProfile, 9), flat(0xdfd8c6), HILLS + 3);
+    const cap = new THREE.InstancedMesh(new THREE.CylinderGeometry(1.0, 0.94, 1, 9), flat(0x59b73a), HILLS + 3);
+    for (let i = 0; i < HILLS; i++) {
+      const [x, z, a] = ringPos(34, 72);
+      const h = 5 + rnd() * 7, r = 3.0 + rnd() * 4.2;
+      setInst(rock, i, x, -0.65 + h / 2 - .6, z, r, h, r * (.85 + rnd() * .3), a);
+      setInst(cap, i, x, -0.65 + h - .35, z, r * 1.03, 1.4, r * .96, a);
+    }
+    // Three hero mesas framed behind the puzzle in the default view
+    const hero = [[-36, -32, 8.5, 6.2], [-14, -44, 10.0, 7.0], [17, -40, 7.8, 5.6]];
+    hero.forEach(([x, z, h, r], i) => {
+      setInst(rock, HILLS + i, x, -0.65 + h / 2 - .6, z, r, h, r * .95, i * .7);
+      setInst(cap, HILLS + i, x, -0.65 + h - .35, z, r * 1.03, 1.5, r * .96, i * .7);
+    });
+    rock.instanceMatrix.needsUpdate = true; cap.instanceMatrix.needsUpdate = true;
+    this.scene.add(rock, cap);
+
+    // Soft rolling green mounds between the mesas
+    const MOUNDS = 14;
+    const mounds = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 7), flat(0x6ac444), MOUNDS);
+    for (let i = 0; i < MOUNDS; i++) {
+      const [x, z] = ringPos(26, 70);
+      const r = 5 + rnd() * 8;
+      setInst(mounds, i, x, -1.5, z, r, 1.7 + rnd() * 1.8, r * (.7 + rnd() * .5), rnd() * Math.PI);
+    }
+    mounds.instanceMatrix.needsUpdate = true;
+    this.scene.add(mounds);
+
+    // Turquoise lakes with sandy shore rings
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x28c6dc, roughness: .24, metalness: .05 });
+    const shoreMat = flat(0xefe0ae);
+    for (const [lx, lz, lr] of [[-30, -22, 8.5], [38, 16, 6.2]]) {
+      const shore = new THREE.Mesh(new THREE.RingGeometry(lr, lr + 1.4, 32), shoreMat);
+      shore.rotation.x = -Math.PI / 2; shore.position.set(lx, -0.61, lz);
+      const lake = new THREE.Mesh(new THREE.CircleGeometry(lr, 32), waterMat);
+      lake.rotation.x = -Math.PI / 2; lake.position.set(lx, -0.6, lz);
+      this.scene.add(shore, lake);
+    }
+
+    // Chunky stylized pines and rounded broadleaf trees, all instanced
+    const PINES = 34, BROAD = 24;
+    const trunkMat = flat(0x8a623e);
+    const pineTrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.16, .26, 1, 6), trunkMat, PINES);
+    const pineTiers = [0x1d7b3a, 0x269644, 0x36b04e].map(col =>
+      new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), flat(col), PINES));
+    for (let i = 0; i < PINES; i++) {
+      const [x, z] = ringPos(23, 66);
+      const s = 1.5 + rnd() * 1.5, ry = rnd() * Math.PI * 2;
+      setInst(pineTrunk, i, x, -0.65 + .8 * s, z, s, 1.6 * s, s, ry);
+      const tiers = [[1.55, 1.3, 1.9], [2.35, 1.02, 1.7], [3.05, .7, 1.4]];
+      tiers.forEach(([ty, tr, th], k) => setInst(pineTiers[k], i, x, -0.65 + ty * s, z, tr * s, th * s, tr * s, ry));
+    }
+    pineTrunk.instanceMatrix.needsUpdate = true;
+    pineTiers.forEach(t => { t.instanceMatrix.needsUpdate = true; this.scene.add(t); });
+    this.scene.add(pineTrunk);
+
+    const broadTrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.18, .3, 1, 6), trunkMat, BROAD);
+    const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), flat(0xffffff), BROAD * 3);
+    const crownCols = [0x55b53a, 0x6dc644, 0x88d64e].map(c => new THREE.Color(c));
+    let ci = 0;
+    for (let i = 0; i < BROAD; i++) {
+      const [x, z] = ringPos(24, 62);
+      const s = 1.4 + rnd() * 1.3, ry = rnd() * Math.PI * 2;
+      setInst(broadTrunk, i, x, -0.65 + .9 * s, z, s, 1.8 * s, s, ry);
+      for (let k = 0; k < 3; k++) {
+        const ox = (rnd() - .5) * 1.1 * s, oz = (rnd() - .5) * 1.1 * s;
+        setInst(crowns, ci, x + ox, -0.65 + (2.1 + k * .32) * s, z + oz,
+          (1.05 + rnd() * .4) * s, (.85 + rnd() * .3) * s, (1.05 + rnd() * .4) * s,
+          ry, crownCols[(i + k) % 3]);
+        ci++;
+      }
+    }
+    broadTrunk.instanceMatrix.needsUpdate = true;
+    crowns.instanceMatrix.needsUpdate = true;
+    if (crowns.instanceColor) crowns.instanceColor.needsUpdate = true;
+    this.scene.add(broadTrunk, crowns);
+
+    // Wildflower dots across the outer lawn
+    const FLOWERS = 160;
+    const flowers = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.14, 0), flat(0xffffff), FLOWERS);
+    const fCols = [0xffe15e, 0xff866c, 0xfff6dc, 0x82cfff].map(c => new THREE.Color(c));
+    for (let i = 0; i < FLOWERS; i++) {
+      const [x, z] = ringPos(15, 48);
+      setInst(flowers, i, x, -0.56, z, 1, .6, 1, rnd() * Math.PI, fCols[Math.floor(rnd() * fCols.length)]);
+    }
+    flowers.instanceMatrix.needsUpdate = true;
+    if (flowers.instanceColor) flowers.instanceColor.needsUpdate = true;
+    this.scene.add(flowers);
+
+    // A handful of drifting low-poly cloud puffs high above the horizon
+    this.cloudGroup = new THREE.Group();
+    const puffMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
+    const puffGeom = new THREE.SphereGeometry(1, 9, 6);
+    for (let i = 0; i < 7; i++) {
+      const [x, z] = ringPos(48, 78);
+      const cluster = new THREE.Group();
+      cluster.position.set(x, 24 + rnd() * 10, z);
+      for (let k = 0; k < 3; k++) {
+        const p = new THREE.Mesh(puffGeom, puffMat);
+        p.position.set((k - 1) * 3.4, (k === 1 ? 1 : 0), (rnd() - .5) * 2);
+        p.scale.set(3.4 + rnd() * 1.6, 1.2 + rnd() * .7, 2.2 + rnd() * 1);
+        cluster.add(p);
+      }
+      this.cloudGroup.add(cluster);
+    }
+    this.scene.add(this.cloudGroup);
   }
 
   _buildLumen() {
@@ -113,7 +343,7 @@ export class SceneView {
     const coneMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
-      uniforms: { color: { value: new THREE.Color(0xffb454) }, opacity: { value: 0.24 } },
+      uniforms: { color: { value: new THREE.Color(0xffc070) }, opacity: { value: 0.2 } },
       vertexShader: `varying vec2 vUv; varying float vY; void main(){ vUv=uv; vY=position.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
       fragmentShader: `uniform vec3 color; uniform float opacity; varying vec2 vUv; varying float vY;
         void main(){ float along = clamp(vUv.y,0.0,1.0); float a = opacity * pow(along,1.4) * (0.5+0.5*sin(vUv.x*3.14159)); gl_FragColor=vec4(color, a); }`,
@@ -154,8 +384,8 @@ export class SceneView {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     this.dustSeed = seed;
     this.dust = new THREE.Points(g, new THREE.PointsMaterial({
-      color: 0xffd49b, size: 0.07, transparent: true, opacity: 0.55,
-      blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+      color: 0xffe19a, size: 0.055, transparent: true, opacity: 0.28,
+      depthWrite: false, sizeAttenuation: true,
     }));
     this.scene.add(this.dust);
   }
@@ -195,7 +425,7 @@ export class SceneView {
     const len = this.beamRange;
     const radius = Math.tan(angle) * len;
     this.beamCone.visible = on;
-    this.spot.intensity = on ? 42 : 0;
+    this.spot.intensity = on ? 34 : 0;
     if (on) {
       // cone geometry apex is +Y/2, base -Y/2; rotate so apex at origin pointing along dir
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), this.beamDir);
@@ -431,7 +661,8 @@ export class SceneView {
       if (p[i*3+1] > 9) p[i*3+1] = 0.1;
     }
     this.dust.geometry.attributes.position.needsUpdate = true;
-    this.dust.material.opacity = 0.22 + (this.beamOn ? 0.45 : 0);
+    this.dust.material.opacity = 0.14 + (this.beamOn ? 0.36 : 0);
+    if (this.cloudGroup) this.cloudGroup.rotation.y += dt * 0.0025;
   }
 
   resize() {

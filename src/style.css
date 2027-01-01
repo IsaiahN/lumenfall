@@ -41,7 +41,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #1b2940; c
 .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .05em; }
 
-#vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 46%, rgba(8, 14, 26, .66) 100%); z-index: 2; }
+#vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(8, 18, 32, .42) 100%); z-index: 2; }
 #beam-flash { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 62%, rgba(255, 180, 84, .16), transparent 55%); opacity: 0; transition: opacity .18s; z-index: 2; }
 #beam-flash.on { opacity: 1; }
 

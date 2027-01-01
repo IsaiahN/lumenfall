@@ -81,7 +81,9 @@ If you want to follow the bigger system behind the rules, [WATSON](https://githu
 
 ## Art direction
 
-The materials are drawn in code: terracotta brick, warm limestone stucco, cobalt and white rosette tile, brushed brass, cedar slats, solar blue glass, charcoal slate, and crimson lacquer. Golden hour sun hits one side while the frozen side sits in deep blue shadow. A volumetric amber cone shows where time is moving. The triangular ground gates borrow their crisp white shape from Daedalus on Quest.
+The world is a bright stylized outdoor island under a painted cyan sky, with rolling spring grass, rounded cream-rock mesas capped in green, chunky low-poly pines, wildflowers, and turquoise lakes. Everything outside the puzzle terrace stays clear of the play space, and the scenery is procedural so the APK needs no image files.
+
+The diorama materials are drawn in code too: terracotta brick, warm limestone stucco, cobalt and white rosette tile, brushed brass, cedar slats, solar blue glass, charcoal slate, and crimson lacquer. Bright sun hits one side while frozen blocks sit in cool blue shadow. A warm amber cone shows where the Lumen beam lands. The triangular ground gates borrow their crisp white shape from Daedalus on Quest.
 
 ## PICO packaging
 
