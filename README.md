@@ -12,7 +12,7 @@ LUMENFALL is a VR game built for the [Build with AI, PICO Space Program](https:/
 
 ## Try it in this order
 
-> ***Watch the [demo video](https://youtu.be/DOtBmZedggA). Download the [installable APK](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk). Open the [Devpost page](https://devpost.com/software/lumenfall-qwl53a) if you want the full story.***
+> ***Play it right now in your [browser](https://isaiahn.github.io/lumenfall/), or [watch the demo video](https://youtu.be/DOtBmZedggA). Download the [installable APK](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk) for PICO. Open the [Devpost page](https://devpost.com/software/lumenfall-qwl53a) if you want the full story.***
 
 The source is open under MIT at [github.com/IsaiahN/lumenfall](https://github.com/IsaiahN/lumenfall). The app runs offline, so the APK needs no server.
 

@@ -1,6 +1,6 @@
 # LUMENFALL submission notes
 
-[Devpost page](https://devpost.com/software/lumenfall-qwl53a) · [Demo video](https://youtu.be/DOtBmZedggA) · [Public repo](https://github.com/IsaiahN/lumenfall) · [Installable APK](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk)
+[Play in browser](https://isaiahn.github.io/lumenfall/) · [Devpost page](https://devpost.com/software/lumenfall-qwl53a) · [Demo video](https://youtu.be/DOtBmZedggA) · [Public repo](https://github.com/IsaiahN/lumenfall) · [Installable APK](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk)
 
 **Competition:** [Build with AI, PICO Space Program](https://pico-space-program.devpost.com/)
 
