@@ -45,7 +45,7 @@ The official PICO Emulator supports WebXR and WebSpatial, but needs Windows hard
 
 ## Links
 
-- [LUMENFALL demo video](https://youtu.be/DOtBmZedggA)
+- [LUMENFALL demo video](https://youtu.be/vfrUfBGhFFc)
 - [Devpost page](https://devpost.com/software/lumenfall-qwl53a)
 - [Full source repo](https://github.com/IsaiahN/lumenfall)
 - [PICO setup prompt](https://picospaceprogram.com/setup/native-kotlin.md)

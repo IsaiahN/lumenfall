@@ -12,7 +12,7 @@ The MP3 files are bundled in `public/music/` and loaded with relative `./music/*
 
 ## Attribution
 
-- "refraction" by Tsorthan Grove (nullrights.com / OpenGameArt.org, CC0 1.0). This is the track used in the [demo video](https://youtu.be/DOtBmZedggA).
+- "refraction" by Tsorthan Grove (nullrights.com / OpenGameArt.org, CC0 1.0). This is the track used in the [demo video](https://youtu.be/vfrUfBGhFFc).
 - "Dreams of Utopian Clouds" by Tsorthan Grove (nullrights.com / OpenGameArt.org, CC0 1.0).
 - "LED Twilight" by Tsorthan Grove (nullrights.com / OpenGameArt.org, CC0 1.0).
 

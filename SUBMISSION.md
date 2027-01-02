@@ -1,6 +1,6 @@
 # LUMENFALL submission notes
 
-[Play in browser](https://isaiahn.github.io/lumenfall/) · [Devpost page](https://devpost.com/software/lumenfall-qwl53a) · [Demo video](https://youtu.be/DOtBmZedggA) · [Public repo](https://github.com/IsaiahN/lumenfall) · [Installable APK](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk)
+[Play in browser](https://isaiahn.github.io/lumenfall/) · [Devpost page](https://devpost.com/software/lumenfall-qwl53a) · [Demo video](https://youtu.be/vfrUfBGhFFc) · [Public repo](https://github.com/IsaiahN/lumenfall) · [Installable APK](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk)
 
 **Competition:** [Build with AI, PICO Space Program](https://pico-space-program.devpost.com/)
 
@@ -12,7 +12,7 @@
 
 1. Public repo at [github.com/IsaiahN/lumenfall](https://github.com/IsaiahN/lumenfall), MIT license.
 2. Installable APK at [LUMENFALL_PICO.apk](LUMENFALL_PICO.apk) and as an immutable [GitHub release v1.0.0](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk). It's debug signed, offline, package `com.isaiahnwu.lumenfall`, minSdk 32, targetSdk 35. Build steps are in [pico/README.md](pico/README.md).
-3. Public YouTube demo, 2:51, at [youtu.be/DOtBmZedggA](https://youtu.be/DOtBmZedggA). A local mirror is in [LUMENFALL_DEMO.mp4](LUMENFALL_DEMO.mp4).
+3. Public YouTube demo, 1:26, at [youtu.be/vfrUfBGhFFc](https://youtu.be/vfrUfBGhFFc). A local mirror is in [LUMENFALL_DEMO.mp4](LUMENFALL_DEMO.mp4).
 4. Written Devpost description at [devpost.com/software/lumenfall-qwl53a](https://devpost.com/software/lumenfall-qwl53a), plus testing instructions and the AI tools disclosure.
 
 ## Elevator pitch
@@ -77,7 +77,7 @@ We'd like to add production and clamp bonds as real puzzle verbs. We'd also like
 
 ### Try it
 
-> ***Watch the [demo video](https://youtu.be/DOtBmZedggA). Download the [installable APK](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk). Open the [public repo](https://github.com/IsaiahN/lumenfall) if you want to read the solver.***
+> ***Watch the [demo video](https://youtu.be/vfrUfBGhFFc). Download the [installable APK](https://github.com/IsaiahN/lumenfall/releases/download/v1.0.0/LUMENFALL_PICO.apk). Open the [public repo](https://github.com/IsaiahN/lumenfall) if you want to read the solver.***
 
 ## Testing instructions
 
