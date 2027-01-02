@@ -30,6 +30,10 @@ $env:JAVA_HOME='C:\Users\Admin\.pico\primer-cli\jdk\jdk-21.0.13.1+2'
 
 If `local.properties` is missing, create it with `sdk.dir=<path to your Android SDK>`.
 
+## Playable browser build
+
+The same `dist/` bundle is published at https://isaiahn.github.io/lumenfall/ from the `gh-pages` branch. The [pages workflow](../.github/workflows/pages.yml) rebuilds and pushes `dist/` to `gh-pages` on every push to `main`, so the browser build stays in sync automatically. If Actions is unavailable, copy `dist/` to a fresh `gh-pages` commit and force push that branch by hand.
+
 ## Install and test
 
 ```bash
